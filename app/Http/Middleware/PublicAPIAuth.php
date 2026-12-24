@@ -54,9 +54,9 @@ class PublicAPIAuth
                 $app_name = $user->app_name;
             }
         }
-
+        
         if ($logged_in === false) {
-            $this->logRequest($request, false, false, 401, $username);
+            $this->logRequest($request, false, false, 401, $username ?? null);
             $headers = ['WWW-Authenticate' => 'Basic'];
             return response()->make('Invalid credentials.', 401, $headers);
         }
@@ -65,7 +65,7 @@ class PublicAPIAuth
         if (!is_null($request->route('unique_id'))) {
             $current_user = User::where('unique_id', $request->route('unique_id'))->first();
             if (is_null($current_user)) {
-                $this->logRequest($request, true, false, 404, $username);
+                $this->logRequest($request, true, false, 404, $username ?? null);
                 return response()->make('User '.$request->route('unique_id').' not found!', 404);
             }
             Auth::login($current_user);
@@ -74,13 +74,13 @@ class PublicAPIAuth
         try {
             $response = $next($request);
         } catch (\Throwable $e) {
-            $this->logRequest($request, true, false, 500, $username);
+            $this->logRequest($request, true, false, 500, $username ?? null);
             throw $e;
         }
 
         $status = method_exists($response, 'getStatusCode') ? $response->getStatusCode() : 200;
         $successful = $status >= 200 && $status < 400;
-        $this->logRequest($request, true, $successful, $status, $username);
+        $this->logRequest($request, true, $successful, $status, $username ?? null);
 
         return $response;
     }
