@@ -41,6 +41,13 @@ return [
     */
 
     'channels' => [
+        'api' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/api.log'),
+            'level' => env('LOG_LEVEL', 'info'),
+            'days' => 14, // keep 14 daily files (api-YYYY-MM-DD.log); adjust as needed
+        ],
+        
         'stack' => [
             'driver' => 'stack',
             'channels' => [env('APP_LOG', isset($_SERVER['APP_LOG'])?$_SERVER['APP_LOG']:'single')],
