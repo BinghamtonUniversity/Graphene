@@ -30,6 +30,19 @@ class PublicAPIAuth
     {
         $logged_in = false;
         $app_name = null;
+        
+        //12/24/2026, AKT --  IP Checks
+        $ipisok=false;
+        foreach(config('app.allowed_ips', []) as $ip) {
+            if (str_starts_with(request()->ip(), $ip)) {
+                $ipisok = true;
+                break;
+            }
+        }
+        if(!$ipisok){
+            return response()->make('Access denied.', 403);
+        }
+        //12/24/2026, AKT --  IP Checks DONE
 
         if ($request->header('PHP_AUTH_USER', null) && $request->header('PHP_AUTH_PW', null)) {
             $username = $request->header('PHP_AUTH_USER');

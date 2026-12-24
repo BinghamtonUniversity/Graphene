@@ -37,7 +37,7 @@ return [
     */
 
     'env' => env('APP_ENV','local'),
-
+    'allowed_ips' => array_map('trim', explode(',', env('ALLOWED_IPS', ''))),
     'force_https' => env('FORCE_HTTPS',false),
 
     /*
