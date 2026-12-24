@@ -52,7 +52,7 @@ class PublicAPIAuth
         if (!is_null($request->route('unique_id'))) {
             $current_user = User::where('unique_id', $request->route('unique_id'))->first();
             if (is_null($current_user)) {
-                $this->logRequest($request, true, false, 404, $app_name);
+                $this->logRequest($request, true, false, 404, $username);
                 return response()->make('User '.$request->route('unique_id').' not found!', 404);
             }
             Auth::login($current_user);
@@ -61,13 +61,13 @@ class PublicAPIAuth
         try {
             $response = $next($request);
         } catch (\Throwable $e) {
-            $this->logRequest($request, true, false, 500, $app_name);
+            $this->logRequest($request, true, false, 500, $username);
             throw $e;
         }
 
         $status = method_exists($response, 'getStatusCode') ? $response->getStatusCode() : 200;
         $successful = $status >= 200 && $status < 400;
-        $this->logRequest($request, true, $successful, $status, $app_name);
+        $this->logRequest($request, true, $successful, $status, $username);
 
         return $response;
     }
